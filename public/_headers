@@ -1,0 +1,11 @@
+# Same cache policy as the old Node server: volatile shell assets never cached.
+/index.html
+  Cache-Control: no-store
+/app.js
+  Cache-Control: no-store
+/sw.js
+  Cache-Control: no-store
+/manifest.webmanifest
+  Cache-Control: no-store
+
+# Default for everything else comes from Workers assets (immutable, long cache).

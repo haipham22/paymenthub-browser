@@ -1,4 +1,6 @@
 .env
+.dev.vars
+.wrangler/
 node_modules/
 public/vendor/
 !public/vendor/

@@ -1,0 +1,10 @@
+# Copy to .dev.vars for `wrangler dev` (`.dev.vars` is gitignored, never commit it).
+ONEPAY_BASE_URL=https://mtf.onepay.vn/
+BIDV_ID=
+BIDV_SERVICE_ID=
+BIDV_SECRET_CODE=
+BIDV_SENDER_BANK=970418
+BIDV_SENDER_NAME=
+BIDV_SENDER_ACCOUNT=
+BASIC_AUTH_USER=
+BASIC_AUTH_PASSWORD=

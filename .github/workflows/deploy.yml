@@ -1,0 +1,42 @@
+name: Deploy to Cloudflare Workers
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: cloudflare/wrangler-action@v3
+        env:
+          BIDV_ID: ${{ secrets.BIDV_ID }}
+          BIDV_SERVICE_ID: ${{ secrets.BIDV_SERVICE_ID }}
+          BIDV_SECRET_CODE: ${{ secrets.BIDV_SECRET_CODE }}
+          BIDV_SENDER_BANK: ${{ secrets.BIDV_SENDER_BANK }}
+          BIDV_SENDER_NAME: ${{ secrets.BIDV_SENDER_NAME }}
+          BIDV_SENDER_ACCOUNT: ${{ secrets.BIDV_SENDER_ACCOUNT }}
+          BASIC_AUTH_USER: ${{ secrets.BASIC_AUTH_USER }}
+          BASIC_AUTH_PASSWORD: ${{ secrets.BASIC_AUTH_PASSWORD }}
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
+          # wrangler-action reads each secret value from the env block above
+          # and runs `wrangler secret put` before deploying.
+          secrets: |
+            BIDV_ID
+            BIDV_SERVICE_ID
+            BIDV_SECRET_CODE
+            BIDV_SENDER_BANK
+            BIDV_SENDER_NAME
+            BIDV_SENDER_ACCOUNT
+            BASIC_AUTH_USER
+            BASIC_AUTH_PASSWORD
