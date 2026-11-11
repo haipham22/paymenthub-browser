@@ -5,6 +5,12 @@ let scanning = false;
 let scanTimeout;
 let currentCustomerId;
 let currentBillId;
+const fallbackCanvas = document.createElement("canvas");
+const fallbackContext = fallbackCanvas.getContext("2d", { willReadFrequently: true });
+
+const hasNativeDetector = "BarcodeDetector" in window;
+const hasJsQrDecoder = typeof window.jsQR === "function";
+const canScan = hasNativeDetector || hasJsQrDecoder;
 
 const els = {
   camera: document.getElementById("camera"),
@@ -37,7 +43,7 @@ const stopScan = () => {
   stream = undefined;
   els.camera.srcObject = null;
   els.scanButton.textContent = "Bật quét QR";
-  els.scanButton.disabled = !detector;
+  els.scanButton.disabled = !canScan;
 };
 
 const extractCustomerId = (value) => {
@@ -110,8 +116,37 @@ const resetApp = () => {
   setCameraStatus("Camera chưa bật");
 };
 
+const decodeCurrentFrame = async () => {
+  if (detector) {
+    const codes = await detector.detect(els.camera);
+    return codes.length ? extractCustomerId(codes[0].rawValue) : "";
+  }
+
+  if (!hasJsQrDecoder || !els.camera.videoWidth || !els.camera.videoHeight) return "";
+
+  const maxDimension = 720;
+  const scale = Math.min(
+    1,
+    maxDimension / Math.max(els.camera.videoWidth, els.camera.videoHeight)
+  );
+  fallbackCanvas.width = Math.round(els.camera.videoWidth * scale);
+  fallbackCanvas.height = Math.round(els.camera.videoHeight * scale);
+  fallbackContext.drawImage(els.camera, 0, 0, fallbackCanvas.width, fallbackCanvas.height);
+
+  const image = fallbackContext.getImageData(
+    0,
+    0,
+    fallbackCanvas.width,
+    fallbackCanvas.height
+  );
+  const code = window.jsQR(image.data, image.width, image.height, {
+    inversionAttempts: "attemptBoth",
+  });
+  return code?.data ? extractCustomerId(code.data) : "";
+};
+
 const startScan = async () => {
-  if (!detector) {
+  if (!canScan) {
     els.manualInput.focus();
     return;
   }
@@ -125,13 +160,16 @@ const startScan = async () => {
     await els.camera.play();
     scanning = true;
     els.scanButton.textContent = "Đang quét...";
-    setCameraStatus("Đưa mã VietQR vào khung");
+    setCameraStatus(
+      hasNativeDetector
+        ? "Đưa mã VietQR vào khung"
+        : "Đưa mã VietQR vào khung (fallback jsQR)"
+    );
 
     const tick = async () => {
       if (!scanning) return;
       try {
-        const codes = await detector.detect(els.camera);
-        const customerId = codes.length ? extractCustomerId(codes[0].rawValue) : "";
+        const customerId = await decodeCurrentFrame();
         if (customerId) {
           stopScan();
           await lookupBill(customerId);
@@ -212,6 +250,10 @@ if ("BarcodeDetector" in window) {
 }
 
 if (!detector) {
-  els.scanButton.textContent = "Nhập mã bằng tay";
-  setCameraStatus("Trình duyệt không hỗ trợ BarcodeDetector");
+  if (!hasJsQrDecoder) {
+    els.scanButton.textContent = "Nhập mã bằng tay";
+    setCameraStatus("Trình duyệt không có BarcodeDetector hoặc jsQR");
+  } else {
+    setCameraStatus("Sẵn sàng quét bằng fallback jsQR");
+  }
 }
