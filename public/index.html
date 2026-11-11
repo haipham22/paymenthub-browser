@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OnePay VietQR Payment</title>
+  <meta name="description" content="Scan VietQR and confirm payment">
+  <meta name="theme-color" content="#0057b8">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="app">
+    <header>
+      <img src="/icons/icon-192.png" alt="" width="44" height="44">
+      <div>
+        <h1>OnePay VietQR</h1>
+        <p>Scan, kiểm tra bill và xác nhận thanh toán</p>
+      </div>
+    </header>
+
+    <section class="card scanner-card">
+      <div class="camera-shell">
+        <video id="camera" playsinline muted></video>
+        <div class="finder"></div>
+        <div id="camera-status" class="camera-status">Camera chưa bật</div>
+      </div>
+      <div class="scanner-actions">
+        <button id="scan-button" class="primary">Bật quét QR</button>
+        <button id="reset-button" class="ghost" hidden>Giao dịch mới</button>
+      </div>
+      <p class="hint" id="scan-support">
+        Trên iOS Safari, hãy dùng Chrome hoặc nhập mã QR bằng tay nếu trình duyệt chưa hỗ trợ BarcodeDetector.
+      </p>
+    </section>
+
+    <form id="manual-form" class="card" autocomplete="off">
+      <h2>Nhập mã QR</h2>
+      <label>
+        QR text / Customer ID
+        <input id="manual-input" name="qr" placeholder="8888881234567890208QRIBFTTA" required>
+      </label>
+      <button type="submit" class="secondary">Tra cứu</button>
+    </form>
+
+    <form id="payment-form" class="card" hidden autocomplete="off">
+      <h2>Thông tin thanh toán</h2>
+      <div class="result-grid">
+        <div><span>Số tài khoản</span><strong id="account-number">—</strong></div>
+        <div><span>Tên khách hàng</span><strong id="customer-name">—</strong></div>
+        <div><span>Bill ID</span><strong id="bill-id">—</strong></div>
+      </div>
+
+      <label>
+        Số tiền
+        <input id="amount" name="amount" inputmode="numeric" placeholder="0" required>
+      </label>
+      <label>
+        Nội dung chuyển khoản
+        <input id="remark" name="remark" placeholder="Nhập nội dung">
+      </label>
+      <button type="submit" class="primary">Thanh toán</button>
+    </form>
+
+    <section id="result-card" class="card result-card" hidden>
+      <div id="result-icon" class="result-icon">✓</div>
+      <h2 id="result-title">Thành công</h2>
+      <p id="result-detail"></p>
+      <button id="result-button" class="primary">Thực hiện giao dịch mới</button>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
