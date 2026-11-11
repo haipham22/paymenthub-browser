@@ -21,6 +21,8 @@ jobs:
       # Deploy first so the Worker exists; `wrangler secret put` fails on a
       # script that has never been deployed.
       - uses: cloudflare/wrangler-action@v3
+        env:
+          WRANGLER_LOG: debug
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
