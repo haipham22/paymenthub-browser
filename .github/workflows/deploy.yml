@@ -21,8 +21,6 @@ jobs:
       # Deploy first so the Worker exists; `wrangler secret put` fails on a
       # script that has never been deployed.
       - uses: cloudflare/wrangler-action@v3
-        env:
-          WRANGLER_LOG: debug
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -36,5 +34,8 @@ jobs:
           printf '%s\n' "$DEV_VARS" > .dev.vars
           grep -vE '^[[:space:]]*(#|$)' .dev.vars | grep '=' |
           while IFS='=' read -r key value; do
+            # Skip keys managed as plain vars in wrangler.jsonc; a secret can't
+            # share a binding name with a var (CF error 10053).
+            case "$key" in ONEPAY_BASE_URL|TIMEZONE) continue;; esac
             printf '%s' "$value" | pnpm exec wrangler secret put "$key"
           done
