@@ -18,8 +18,15 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Deploy first so the Worker exists; `wrangler secret put` fails on a
+      # script that has never been deployed.
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
       # DEV_VARS is the whole .dev.vars file as one GitHub secret; each
-      # KEY=value line is pushed as a Worker secret before deploying.
+      # KEY=value line is pushed as a Worker secret after deploying.
       - name: Push secrets from DEV_VARS
         env:
           DEV_VARS: ${{ secrets.DEV_VARS }}
@@ -29,8 +36,3 @@ jobs:
           while IFS='=' read -r key value; do
             printf '%s' "$value" | pnpm exec wrangler secret put "$key"
           done
-      - uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy
