@@ -23,8 +23,7 @@ Secrets live in GitHub repo secrets, never in the repo. CI pushes them to the Wo
 
 - `CLOUDFLARE_API_TOKEN` — API token with **Workers Scripts: Edit** permission
 - `CLOUDFLARE_ACCOUNT_ID`
-- `BIDV_ID`, `BIDV_SERVICE_ID`, `BIDV_SECRET_CODE`, `BIDV_SENDER_BANK`, `BIDV_SENDER_NAME`, `BIDV_SENDER_ACCOUNT`
-- `BASIC_AUTH_USER`, `BASIC_AUTH_PASSWORD`
+- `DEV_VARS` — the whole `.dev.vars` file as one secret (see `.dev.vars.example`), including `BASIC_AUTH_USER`/`BASIC_AUTH_PASSWORD`; the workflow parses each `KEY=value` line and runs `wrangler secret put`
 
 Non-secret defaults (`ONEPAY_BASE_URL`, `TIMEZONE`) are in `wrangler.jsonc`.
 
