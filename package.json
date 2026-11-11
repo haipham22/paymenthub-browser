@@ -13,8 +13,5 @@
   },
   "devDependencies": {
     "wrangler": "^4.160.1"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": ["esbuild", "workerd"]
   }
 }
