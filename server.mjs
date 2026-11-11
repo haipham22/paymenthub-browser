@@ -176,9 +176,16 @@ const serveStatic = async (res, pathname) => {
   try {
     const content = await fs.readFile(filePath);
     const ext = path.extname(filePath).toLowerCase();
+    const isVolatileAsset = [
+      "/index.html",
+      "/app.js",
+      "/sw.js",
+      "/manifest.webmanifest",
+    ].includes(pathname);
+
     res.writeHead(200, {
       "content-type": mimeTypes[ext] || "application/octet-stream",
-      "cache-control": ext === ".html" ? "no-cache" : "public, max-age=86400",
+      "cache-control": isVolatileAsset ? "no-store" : "public, max-age=86400",
     });
     res.end(content);
   } catch {

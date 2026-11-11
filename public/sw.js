@@ -1,4 +1,4 @@
-const cacheName = "onepay-vietqr-v2";
+const cacheName = "onepay-vietqr-v3";
 const assets = [
   "/",
   "/index.html",

@@ -238,7 +238,7 @@ els.paymentForm.addEventListener("submit", async (event) => {
 });
 
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("/sw.js");
+  navigator.serviceWorker.register("/sw.js?v=f999bbd");
 }
 
 if ("BarcodeDetector" in window) {
