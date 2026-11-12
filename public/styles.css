@@ -157,17 +157,44 @@ input:focus { outline: 2px solid #67a5ff66; border-color: var(--blue); }
 .result-card {
   position: fixed;
   inset: 0;
-  z-index: 10;
+  z-index: 100;
   display: grid;
   place-items: center;
   align-content: center;
   gap: 12px;
+  padding:
+    calc(env(safe-area-inset-top) + 56px)
+    16px
+    calc(env(safe-area-inset-bottom) + 24px);
+  max-height: 100dvh;
+  overflow-y: auto;
   text-align: center;
   border-radius: 0;
   border: 0;
   background: #fff;
 }
 .result-card[hidden] { display: none; }
+.result-close {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 12px);
+  right: max(12px, env(safe-area-inset-right));
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: var(--card);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+.result-actions {
+  display: grid;
+  gap: 10px;
+  width: min(280px, 100%);
+  margin-top: 12px;
+}
 .result-icon {
   width: 72px;
   height: 72px;
@@ -181,4 +208,4 @@ input:focus { outline: 2px solid #67a5ff66; border-color: var(--blue); }
 }
 .result-card.error .result-icon { background: #fee4e2; color: var(--bad); }
 .result-card p { color: var(--muted); font-size: .9rem; padding: 0 12px; }
-.result-card button { width: min(280px, 100%); margin-top: 12px; }
+.result-card button { width: 100%; }

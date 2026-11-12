@@ -1,4 +1,6 @@
 # Copy to .dev.vars for `wrangler dev` (`.dev.vars` is gitignored, never commit it).
+
+# OnePay proxy configuration. In CI these go into the DEV_VARS secret.
 ONEPAY_BASE_URL=https://mtf.onepay.vn/
 BIDV_ID=
 BIDV_SERVICE_ID=
@@ -6,5 +8,8 @@ BIDV_SECRET_CODE=
 BIDV_SENDER_BANK=970418
 BIDV_SENDER_NAME=
 BIDV_SENDER_ACCOUNT=
+
+# Optional HTTP Basic Auth. In CI set BASIC_AUTH_USER and BASIC_AUTH_PASSWORD
+# as separate GitHub repository secrets. Leave them absent/empty to disable auth.
 BASIC_AUTH_USER=
 BASIC_AUTH_PASSWORD=

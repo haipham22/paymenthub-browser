@@ -30,6 +30,8 @@ const els = {
   resultTitle: document.getElementById("result-title"),
   resultDetail: document.getElementById("result-detail"),
   resultButton: document.getElementById("result-button"),
+  resultClose: document.getElementById("result-close"),
+  resultDismiss: document.getElementById("result-dismiss"),
 };
 
 const setCameraStatus = (text) => {
@@ -57,6 +59,11 @@ const showResult = (success, title, detail) => {
   els.resultTitle.textContent = title;
   els.resultDetail.textContent = detail;
   els.resultCard.hidden = false;
+  els.resultClose.focus();
+};
+
+const closeResult = () => {
+  els.resultCard.hidden = true;
 };
 
 const request = async (url, payload) => {
@@ -193,6 +200,12 @@ els.scanButton.addEventListener("click", () => {
 
 els.resetButton.addEventListener("click", resetApp);
 els.resultButton.addEventListener("click", resetApp);
+els.resultClose.addEventListener("click", closeResult);
+els.resultDismiss.addEventListener("click", closeResult);
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !els.resultCard.hidden) closeResult();
+});
 
 els.manualForm.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -238,7 +251,7 @@ els.paymentForm.addEventListener("submit", async (event) => {
 });
 
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("/sw.js?v=f999bbd");
+  navigator.serviceWorker.register("/sw.js?v=9ad2c0f-auth");
 }
 
 if ("BarcodeDetector" in window) {

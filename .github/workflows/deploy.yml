@@ -10,6 +10,8 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      BASIC_AUTH_USER: ${{ secrets.BASIC_AUTH_USER || '' }}
+      BASIC_AUTH_PASSWORD: ${{ secrets.BASIC_AUTH_PASSWORD || '' }}
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
@@ -25,14 +27,40 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy
-      # DEV_VARS is the whole .dev.vars file as one GitHub secret; each
-      # KEY=value line is pushed as a Worker secret after deploying.
+      # Basic Auth is kept separate from payment config. Empty/missing GitHub
+      # secrets disable authentication and remove any old auth secret.
+      - name: Sync Basic Auth secrets
+        run: |
+          set -euo pipefail
+
+          sync_secret() {
+            local key="$1"
+            local value="${!key:-}"
+
+            if [[ -n "$value" ]]; then
+              printf '%s' "$value" | pnpm exec wrangler secret put "$key"
+            else
+              curl --fail-with-body -sS \
+                -X DELETE \
+                -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+                "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/paymenthub-browser/secrets/$key" \
+                > /dev/null || true
+            fi
+          }
+
+          sync_secret BASIC_AUTH_USER
+          sync_secret BASIC_AUTH_PASSWORD
+
+      # DEV_VARS contains payment config only; each KEY=value line is pushed
+      # as a Worker secret after deploying.
       - name: Push secrets from DEV_VARS
         env:
           DEV_VARS: ${{ secrets.DEV_VARS }}
         run: |
           printf '%s\n' "$DEV_VARS" > .dev.vars
-          grep -vE '^[[:space:]]*(#|$)' .dev.vars | grep '=' |
+          grep -vE '^[[:space:]]*(#|$)' .dev.vars |
+            grep -vE '^BASIC_AUTH_(USER|PASSWORD)=' |
+            grep '=' |
           while IFS='=' read -r key value; do
             # Skip keys managed as plain vars in wrangler.jsonc; a secret can't
             # share a binding name with a var (CF error 10053).

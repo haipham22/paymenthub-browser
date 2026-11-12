@@ -9,7 +9,7 @@ The APK is a native Android app, not a WebView app, so it cannot be converted by
 3. Enter/confirm amount and remark.
 4. Call OnePay's `paybill` API and show success/failure.
 
-Runs on **Cloudflare Workers** (static assets + API proxy in one Worker). Every request — pages, assets, API — is gated by **HTTP Basic Authentication**.
+Runs on **Cloudflare Workers** (static assets + API proxy in one Worker). HTTP Basic Authentication is optional: leave the two auth secrets empty/missing to disable it.
 
 ## Why a proxy is required
 
@@ -23,14 +23,15 @@ Secrets live in GitHub repo secrets, never in the repo. CI pushes them to the Wo
 
 - `CLOUDFLARE_API_TOKEN` — API token with **Workers Scripts: Edit** permission
 - `CLOUDFLARE_ACCOUNT_ID`
-- `DEV_VARS` — the whole `.dev.vars` file as one secret (see `.dev.vars.example`), including `BASIC_AUTH_USER`/`BASIC_AUTH_PASSWORD`; the workflow parses each `KEY=value` line and runs `wrangler secret put`
+- `DEV_VARS` — payment-only variables (see `.dev.vars.example`), excluding Basic Auth
+- `BASIC_AUTH_USER` and `BASIC_AUTH_PASSWORD` — separate optional GitHub secrets; if either/both are absent or empty, authentication is disabled
 
 Non-secret defaults (`ONEPAY_BASE_URL`, `TIMEZONE`) are in `wrangler.jsonc`.
 
 ## Run locally
 
 ```bash
-cp .dev.vars.example .dev.vars   # fill the same values incl. BASIC_AUTH_USER/PASSWORD
+cp .dev.vars.example .dev.vars   # fill the same values incl. optional BASIC_AUTH_USER/PASSWORD
 pnpm dev                          # http://localhost:8787
 ```
 
@@ -38,12 +39,14 @@ pnpm dev                          # http://localhost:8787
 
 Manual: `pnpm deploy`
 
-CI: on push to `main`, `.github/workflows/deploy.yml` runs `wrangler deploy`, uploading all secrets above:
+CI: on push to `main`, `.github/workflows/deploy.yml` runs `wrangler deploy`, then syncs the secrets above.
 
 - `CLOUDFLARE_API_TOKEN` — API token with **Workers Scripts: Edit** permission
 - `CLOUDFLARE_ACCOUNT_ID`
 
 Then open `https://paymenthub-browser.<your-subdomain>.workers.dev`, log in with the Basic auth credentials.
+
+If Basic Auth is disabled, the site/API is public. Only do this for internal networks/testing.
 
 ## Custom domain (recommended for Vietnam)
 

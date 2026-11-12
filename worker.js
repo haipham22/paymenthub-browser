@@ -12,7 +12,9 @@ const sendJson = (data, status = 200) =>
 
 // SHA-256 both sides before comparing; Workers has no timingSafeEqual.
 const basicAuthOk = async (request, env) => {
-  if (!env.BASIC_AUTH_USER || !env.BASIC_AUTH_PASSWORD) return false;
+  // Leave both auth vars empty to run the PWA without authentication.
+  const authEnabled = Boolean(env.BASIC_AUTH_USER && env.BASIC_AUTH_PASSWORD);
+  if (!authEnabled) return true;
 
   const header = request.headers.get("authorization");
   if (!header?.startsWith("Basic ")) return false;

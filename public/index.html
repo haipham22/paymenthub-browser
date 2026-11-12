@@ -9,7 +9,7 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icons/icon-192.png">
   <link rel="apple-touch-icon" href="/icons/icon-192.png">
-  <link rel="stylesheet" href="/styles.css?v=f999bbd">
+  <link rel="stylesheet" href="/styles.css?v=9ad2c0f-auth">
 </head>
 <body>
   <main class="app">
@@ -64,15 +64,26 @@
       <button type="submit" class="primary">Thanh toán</button>
     </form>
 
-    <section id="result-card" class="card result-card" hidden>
+    <section
+      id="result-card"
+      class="card result-card"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="result-title"
+    >
+      <button id="result-close" class="result-close" type="button" aria-label="Đóng">×</button>
       <div id="result-icon" class="result-icon">✓</div>
       <h2 id="result-title">Thành công</h2>
       <p id="result-detail"></p>
-      <button id="result-button" class="primary">Thực hiện giao dịch mới</button>
+      <div class="result-actions">
+        <button id="result-button" class="primary">Thực hiện giao dịch mới</button>
+        <button id="result-dismiss" class="ghost">Đóng</button>
+      </div>
     </section>
   </main>
 
-  <script src="/vendor/jsQR.js?v=f999bbd"></script>
-  <script src="/app.js?v=f999bbd"></script>
+  <script src="/vendor/jsQR.js?v=9ad2c0f-auth"></script>
+  <script src="/app.js?v=9ad2c0f-auth"></script>
 </body>
 </html>
